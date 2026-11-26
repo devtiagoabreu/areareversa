@@ -1,13 +1,32 @@
-import createNextIntlPlugin from "next-intl/plugin";
-import withPWA from "next-pwa";
-
-const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
-
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
-};
+}
 
-const withPWAConfig = withPWA({
+/** CSP headers for enhanced security */
+const CSP_HEADERS = [
+  {
+    source: "/:all",
+    headers: [
+      {
+        key: "Content-Security-Policy",
+        value: [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+          "style-src 'self' 'unsafe-inline",
+          "img-src 'self' data: https:",
+          "connect-src 'self'",
+          "font-src 'self",
+          "frame-src 'none",
+          "frame-ancestors 'none",
+        ].join("; "),
+      },
+    ],
+  },
+]
+
+/** @type {import('next-pwa').PWAOptions} */
+const pwaConfig = {
   dest: "public",
   register: true,
   skipWaiting: true,
@@ -46,6 +65,17 @@ const withPWAConfig = withPWA({
       },
     },
   ],
-});
+}
 
-export default withPWAConfig(withNextIntl(nextConfig));
+/** @type {import('next').NextConfig & { headers: () => Array<{source: string, headers: Array<{key: string, value: string}>}> } } */
+const configWithHeaders = {
+  ...nextConfig,
+  headers: () => CSP_HEADERS,
+}
+
+const withNextIntl = require("next-intl/plugin")("./src/i18n/request.ts");
+const withPWA = require("next-pwa")({ dest: "public", register: true, skipWaiting: true, disable: process.env.NODE_ENV === "development" });
+
+module.exports = withPWA(
+  withNextIntl(configWithHeaders)
+);

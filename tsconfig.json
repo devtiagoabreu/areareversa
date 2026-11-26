@@ -20,7 +20,9 @@
     ],
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true
   },
   "include": [
     "next-env.d.ts",
